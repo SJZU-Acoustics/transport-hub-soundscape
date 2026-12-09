@@ -85,7 +85,7 @@ tab1 <- c(
   "\\multicolumn{5}{l}{\\emph{Temporal dynamic layer}} \\\\",
   sapply(c("LA10LA90","LC10LC90","N10N90"), function(v) row1(t1t, v, v)),
   "\\addlinespace",
-  "\\multicolumn{5}{l}{\\emph{Sound-source semantic layer}} \\\\",
+  "\\multicolumn{5}{l}{\\emph{Sound-source composition layer}} \\\\",
   sapply(c("Type1_AFS","Type2_SNS","Type3_DCS"), function(v) row1(t1s, v, v)),
   "\\addlinespace",
   "\\multicolumn{5}{l}{\\emph{Perception (recording-level means)}} \\\\",
@@ -119,7 +119,9 @@ brow <- function(d) {
     df <- ifelse(is.na(r["LRT_df"]), "--", as.character(as.integer(r["LRT_df"])))
     p <- ifelse(is.na(r["LRT_p"]), "--", fp(as.numeric(r["LRT_p"])))
     sprintf("%s & %s & %s & %s & %s & %s & %s \\\\",
-            sub("Model ", "", r["Model"]), r["Layer"], aic, da, ch, df, p)
+            sub("Model ", "", r["Model"]),
+            sub("Sound source semantic", "Sound-source composition", r["Layer"], fixed = TRUE),
+            aic, da, ch, df, p)
   })
 }
 tab2 <- c(
@@ -147,7 +149,7 @@ ci_tex <- function(lo, hi, fmt = "%.4f")
   sprintf("[%s, %s]", fnum(fmt, lo), fnum(fmt, hi))
 r2row <- function(oc) {
   d <- r2a %>% filter(model == ifelse(oc == "ISOP", "ISOP main", "ISOE main (adopted)"))
-  sprintf("Nakagawa $R^2$ from ML fits (marginal / conditional) & \\multicolumn{6}{l}{%.1f\\%% / %.1f\\%%} \\\\",
+  sprintf("\\multicolumn{7}{l}{Nakagawa $R^2$ from ML fits (marginal / conditional): %.1f\\%% / %.1f\\%%} \\\\",
           d$marginal_pct[1], d$conditional_pct[1])
 }
 frow <- function(d, oc) {
@@ -219,7 +221,7 @@ si1 <- c(
   sapply(c("LA10LA90","LC10LC90","N10N90","S10S90","R10R90","F10F90",
            "T10T90","AI10AI90"), function(v) byty(t1t, v, v)),
   "\\addlinespace",
-  "\\multicolumn{7}{l}{\\emph{Sound-source semantic layer and perception}} \\\\",
+  "\\multicolumn{7}{l}{\\emph{Sound-source composition layer and perception}} \\\\",
   sapply(c("Type1_AFS","Type2_SNS","Type3_DCS"), function(v) byty(t1s, v, v)),
   {g <- t1s %>% filter(Group %in% FUNC_LEVELS);
    c(pm(sprintf("ISOP & %s \\\\", paste(g$ISOP_stimlevel, collapse = " & "))),

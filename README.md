@@ -13,7 +13,7 @@ R code for reproducing the statistical analyses, figures and tables for the manu
                      "performance", "psych", "emmeans"))
   ```
 
-- No non-standard hardware is required. The original display items (A01–A15) take about one to two minutes on a normal desktop. The three sensitivity modules added at revision (A17–A19) fit several thousand mixed models and take about two to three minutes more (a complete run took 3.4 minutes on an Apple M3 MacBook Air). A12, A17 and A18 use `parallel::mclapply`, so they run single-threaded on Windows and are correspondingly slower there.
+- No non-standard hardware is required. The original display items (A01–A15) take about one to two minutes on a normal desktop. The four modules added at revision (A17–A20) fit several thousand mixed models and take about two to three minutes more (a complete run took 3.7 minutes on an Apple M3 MacBook Air). A12, A17, A18 and A20 use `parallel::mclapply`, so they run single-threaded on Windows and are correspondingly slower there.
 
 ## Data
 
@@ -32,8 +32,8 @@ The 36 audio excerpts themselves are not part of the deposit. Every indicator us
 - `run_all.R` — master script: runs every analysis module, then builds every manuscript display item.
 - `code/load_data.R` — single data entry: maps each analysis table to its workbook sheet and reads it with `col_types = "text"` plus a CSV round-trip, so column types match the working pipeline exactly.
 - `code/helpers.R` — shared data entry, the four indicator-layer definitions, and the crossed random-intercept model helpers used by every module.
-- `code/a*.R` — the analysis modules: descriptives (A01), attribute reliability (A02), one-way ANOVA and post-hoc contrasts (A03), indicator–perception correlations (A04), null-model variance decomposition (A05), the adopted specifications and everything reported about them (A11), the exhaustive one-indicator-per-layer model grid (A12), the dimension-level anatomy of the adopted driver sets (A13), the pre-specified moderation and curvature tests (A14), leave-one-recording-out cross-validation (A15), the disjoint-listener-panel and compositional-form checks of the source shares (A17), the validation-scheme sensitivity, site hold-out, recording-deletion and grid checks (A18), and the interval estimates for fixed effects, interaction terms and variance shares (A19).
-- `code/build_figures.R` — Figures 1–5 and Supplementary Figures S1–S2.
+- `code/a*.R` — the analysis modules: descriptives (A01), attribute reliability (A02), one-way ANOVA and post-hoc contrasts (A03), indicator–perception correlations (A04), null-model variance decomposition (A05), the adopted specifications and everything reported about them (A11), the exhaustive one-indicator-per-layer model grid (A12), the dimension-level anatomy of the adopted driver sets (A13), the pre-specified moderation and curvature tests (A14), leave-one-recording-out cross-validation (A15), the disjoint-listener-panel and compositional-form checks of the source shares (A17), the validation-scheme sensitivity, site hold-out, recording-deletion and grid checks (A18), the interval estimates for fixed effects, interaction terms and variance shares (A19), and the checks of the block design of the playback (A20).
+- `code/build_figures.R` — Figures 1–5 and Supplementary Figures S1–S3.
 - `code/build_tables.R` — Tables 1–3 and Supplementary Tables S1–S15 (LaTeX fragments).
 
 ## Usage
@@ -46,8 +46,8 @@ Rscript run_all.R
 
 Outputs are written to:
 
-- `output/figures/` — Figures 1–5 and Supplementary Figures S1–S2 (PNG, 600 dpi)
-- `output/tables/` — Tables 1–3 and Supplementary Tables S1–S15 (LaTeX fragments; `tab*.tex` main, `si_*.tex` supplementary)
+- `output/figures/` — Figures 1–5 and Supplementary Figures S1–S3 (PNG, 600 dpi)
+- `output/tables/` — Tables 1–3 and Supplementary Tables S1–S15 (LaTeX fragments; `tab*.tex` main, `si_*.tex` supplementary; Table S10 is built from `si_order.tex` and `si_block_design.tex`)
 - `output/<analysis id>/` — the full regenerated result tables of each analysis module
 
 To keep the console log alongside the outputs:
@@ -60,7 +60,7 @@ Rscript run_all.R 2>&1 | tee output/run_log.txt
 
 ## Verification
 
-Run against the deposited workbook, this pipeline reproduces the manuscript's display items **byte-identically**: all 7 figures and all 18 LaTeX table fragments match the values in the paper exactly. The original modules contain nothing random. The three revision modules draw random listener splits (A17), site resamples (A18) and parametric-bootstrap samples (A19) under fixed seeds set in the scripts, and the bootstrap runs serially, so their outputs also regenerate exactly.
+Run against the deposited workbook, this pipeline reproduces the manuscript's display items **byte-identically**: all 8 figures and all 19 LaTeX table fragments match the values in the paper exactly. The original modules contain nothing random. Three of the revision modules draw random listener splits (A17), site resamples (A18) and parametric-bootstrap samples (A19) under fixed seeds set in the scripts, and the bootstrap runs serially, so their outputs also regenerate exactly. A20 enumerates all 720 block orders and draws nothing at random.
 
 Workbook cells are capped at 15 significant digits, so the unrounded full-precision columns of a few module result tables differ from the working pipeline in their last digits. The largest such difference is 2.2e-5 on a Satterthwaite degrees-of-freedom value of about 32 (relative 7e-7), which propagates from a ~1e-15 input perturbation through the numerical derivatives of that estimator; every reported quantity is printed to far fewer digits and none of them moves.
 

@@ -1,5 +1,5 @@
 # =============================================================================
-# Publication figures: Figs. 1-5 and Supplementary Figs. S1-S2.
+# Publication figures: Figs. 1-5 and Supplementary Figs. S1-S3.
 # Style: Helvetica, 8-10 pt at print size, left/bottom spines only, outward
 # ticks, no grid, Okabe-Ito palette, PNG at 600 dpi.
 # Inputs: the deposited data tables + the analysis modules' result tables.
@@ -11,6 +11,8 @@ suppressPackageStartupMessages({library(ggplot2); library(patchwork)})
 FIG <- file.path("output", "figures")
 dir.create(FIG, showWarnings = FALSE, recursive = TRUE)
 OUTC <- function(a, f) file.path("output", a, f)
+
+minus_labels <- function(x) sub("^-", "\u2212", as.character(x))
 
 mm2in <- function(mm) mm / 25.4
 W1 <- mm2in(85); W2 <- mm2in(178)
@@ -148,20 +150,27 @@ sv(f1, "fig1_framework.png", W2, W2 * 0.44)
 # Fig. 2 — perceptual structure: circumplex, level gradient, variance split
 # =============================================================================
 d2a <- stim36 %>% mutate(SPL_Group = factor(SPL_Group, levels = names(SPL_COL)))
+# Quadrant names of the ISO perceptual plane, set at the panel corners.
+q2a <- tibble(x = c(0.45, 0.45, -0.65, -0.65), y = c(0.55, -0.48, 0.55, -0.48),
+              lab = c("Vibrant", "Calm", "Chaotic", "Monotonous"),
+              h = c(1, 1, 0, 0), v = c(1, 0, 1, 0))
 p2a <- ggplot(d2a, aes(ISOP, ISOE, colour = SPL_Group, shape = SPL_Group)) +
   geom_hline(yintercept = 0, linetype = "22", linewidth = 0.3, colour = "grey55") +
   geom_vline(xintercept = 0, linetype = "22", linewidth = 0.3, colour = "grey55") +
+  geom_text(data = q2a, aes(x, y, label = lab, hjust = h, vjust = v),
+            inherit.aes = FALSE, size = 8 / .pt, colour = "grey35",
+            fontface = "italic", family = "Helvetica") +
   geom_point(size = 1.7, stroke = 0.6) +
   scale_colour_manual(values = SPL_COL) +
   scale_shape_manual(values = c(HSPL = 16, MSPL = 17, LSPL = 15)) +
-  scale_x_continuous(limits = c(-0.65, 0.45), breaks = seq(-0.6, 0.4, 0.2),
-                     labels = function(x) sprintf("%.1f", x)) +
+  scale_x_continuous(limits = c(-0.65, 0.45), breaks = seq(-0.6, 0.3, 0.3),
+                     labels = function(x) minus_labels(sprintf("%.1f", x))) +
   scale_y_continuous(limits = c(-0.48, 0.55), breaks = seq(-0.4, 0.4, 0.2),
-                     labels = function(x) sprintf("%.1f", x)) +
+                     labels = function(x) minus_labels(sprintf("%.1f", x))) +
   labs(x = expression(italic("ISO-P")), y = expression(italic("ISO-E"))) +
   theme_pub(8, 9) +
-  theme(legend.position = "inside", legend.position.inside = c(0.03, 0.03),
-        legend.justification = c(0, 0), legend.key.size = unit(0.32, "cm"))
+  theme(legend.position = "top", legend.key.size = unit(0.32, "cm"),
+        legend.margin = margin(0, 0, -6, 0), legend.key.spacing.x = unit(0.05, "cm"))
 
 d2b <- stim36 %>%
   select(StimID, SPL_Group, ISOP, ISOE) %>%
@@ -177,7 +186,7 @@ p2b <- ggplot(d2b, aes(SPL_Group, score, colour = dim)) +
                       breaks = c("ISO-P", "ISO-E"),
                       labels = parse(text = c('italic("ISO-P")', 'italic("ISO-E")'))) +
   scale_y_continuous(limits = c(-0.65, 0.58), breaks = seq(-0.6, 0.4, 0.2),
-                     labels = function(x) sprintf("%.1f", x)) +
+                     labels = function(x) minus_labels(sprintf("%.1f", x))) +
   labs(x = "Level rank within functional type", y = "Score") +
   theme_pub(8, 9) +
   theme(legend.position = "inside", legend.position.inside = c(0.03, 0.04),
@@ -226,12 +235,12 @@ d3 <- cm %>%
   mutate(var = factor(var, levels = rev(ord)),
          dim = recode(dim, ISOP = "ISO-P", ISOE = "ISO-E"),
          dim = factor(dim, levels = c("ISO-P", "ISO-E")),
-         lab = sprintf("%.2f", r))
+         lab = minus_labels(sprintf("%.2f", r)))
 p3 <- ggplot(d3, aes(dim, var, fill = r)) +
   geom_tile(colour = "white", linewidth = 0.4) +
   geom_text(aes(label = lab), size = 2.5, family = "Helvetica") +
   scale_fill_gradient2(low = "#0072B2", mid = "white", high = "#D55E00",
-                       limits = c(-0.7, 0.7),
+                       limits = c(-0.7, 0.7), labels = minus_labels,
                        name = expression(italic(r))) +
   scale_y_discrete(labels = lab_of(rev(ord))) +
   scale_x_discrete(position = "top",
@@ -263,7 +272,7 @@ mk_forest <- function(dd, ordv, col) {
     geom_point(aes(shape = sig), size = 1.9, colour = col, fill = "white") +
     scale_shape_manual(values = c(`TRUE` = 16, `FALSE` = 21), guide = "none") +
     scale_x_continuous(limits = c(-0.62, 0.48), breaks = seq(-0.6, 0.4, 0.2),
-                       labels = function(x) sprintf("%.1f", x)) +
+                       labels = function(x) minus_labels(sprintf("%.1f", x))) +
     scale_y_discrete(labels = lab_of(rev(ordv))) +
     labs(x = expression("Standardised coefficient" ~ (beta)), y = NULL) +
     theme_pub(8, 9)
@@ -295,7 +304,7 @@ mk_loso <- function(oc, lims) {
     geom_point(aes(colour = SPL_Group, shape = SPL_Group), size = 1.8, stroke = 0.6) +
     scale_colour_manual(values = SPL_COL) +
     scale_shape_manual(values = c(HSPL = 16, MSPL = 17, LSPL = 15)) +
-    scale_x_continuous(limits = lims) + scale_y_continuous(limits = lims) +
+    scale_x_continuous(limits = lims, labels = minus_labels) + scale_y_continuous(limits = lims, labels = minus_labels) +
     annotate("text", x = lims[1] + 0.02, y = lims[2] - 0.02, label = ann,
              parse = TRUE, hjust = 0, vjust = 1, size = 2.8, family = "Helvetica") +
     labs(x = parse(text = sprintf('"Observed "*italic("%s")*" (held-out recording mean)"', ocl)),
@@ -312,7 +321,7 @@ f5 <- (p5a + p5b) + plot_annotation(tag_levels = "a") &
 sv(f5, "fig5_loso.png", W2, W2 * 0.52)
 
 # =============================================================================
-# SI Fig. S1 — AIC of the hierarchical builds (adopted models)
+# SI Fig. S3 — AIC of the hierarchical builds (adopted models)
 # =============================================================================
 aic <- read_csv(OUTC("a11_adopted_models", "fig07_adopted_aic.csv"),
                 show_col_types = FALSE) %>%
@@ -336,10 +345,10 @@ s1a <- mk_aic("ISOP", "#0072B2")
 s1b <- mk_aic("ISOE", "#D55E00")
 fs1 <- (s1a + s1b) + plot_annotation(tag_levels = "a") &
   theme(plot.tag = element_text(size = 10, face = "bold", family = "Helvetica"))
-sv(fs1, "sifig2_aic.png", W2, W2 * 0.42)
+sv(fs1, "sifig3_aic.png", W2, W2 * 0.42)
 
 # =============================================================================
-# SI Fig. S2 — three-class source composition by hub functional type
+# SI Fig. S1 — three-class source composition by hub functional type
 # =============================================================================
 src <- read_csv(OUTC("a01_descriptives", "fig03_source_shares_by_function.csv"),
                 show_col_types = FALSE) %>%
@@ -367,5 +376,28 @@ ps2 <- ggplot(src, aes(FuncCode, share, fill = type)) +
   theme_pub(9, 10) +
   theme(legend.position = "top", legend.key.size = unit(0.34, "cm"))
 sv(ps2, "sifig1_sources.png", W2 * 0.7, W2 * 0.45)
+
+# =============================================================================
+# SI Fig. S2 — 1-s A-weighted level histories of the 36 excerpts
+# =============================================================================
+lev <- read_frozen_csv("artemis_per_second.csv") %>%
+  left_join(stim36 %>% select(StimID, FuncCode, SPL_Group), by = c("Stimuli" = "StimID")) %>%
+  mutate(SPL_Group = factor(SPL_Group, levels = names(SPL_COL)))
+stopifnot(nrow(lev) == 1080)
+ps3 <- ggplot(lev, aes(t_s, LA, group = Stimuli, colour = SPL_Group)) +
+  geom_line(linewidth = 0.45) +
+  facet_wrap(~FuncCode, nrow = 2) +
+  scale_colour_manual(values = SPL_COL) +
+  scale_x_continuous(limits = c(0, 30), breaks = seq(0, 30, 10),
+                     expand = expansion(mult = c(0, 0.02))) +
+  scale_y_continuous(limits = c(45, 92), breaks = seq(50, 90, 10)) +
+  labs(x = "Time (s)", y = "A-weighted sound pressure level (dB(A))") +
+  theme_pub(8, 9) +
+  theme(legend.position = "top", legend.key.size = unit(0.34, "cm"),
+        legend.margin = margin(0, 0, -4, 0),
+        strip.background = element_blank(),
+        strip.text = element_text(size = 8, hjust = 0, family = "Helvetica"),
+        panel.spacing = unit(0.45, "cm"))
+sv(ps3, "sifig2_levels.png", W2, W2 * 0.62)
 
 cat("All figures written to", FIG, "\n")

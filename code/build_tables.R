@@ -147,7 +147,7 @@ ci_tex <- function(lo, hi, fmt = "%.4f")
   sprintf("[%s, %s]", fnum(fmt, lo), fnum(fmt, hi))
 r2row <- function(oc) {
   d <- r2a %>% filter(model == ifelse(oc == "ISOP", "ISOP main", "ISOE main (adopted)"))
-  sprintf("Nakagawa $R^2$ (marginal / conditional) & \\multicolumn{6}{l}{%.1f\\%% / %.1f\\%%} \\\\",
+  sprintf("Nakagawa $R^2$ from ML fits (marginal / conditional) & \\multicolumn{6}{l}{%.1f\\%% / %.1f\\%%} \\\\",
           d$marginal_pct[1], d$conditional_pct[1])
 }
 frow <- function(d, oc) {
@@ -398,6 +398,48 @@ si8 <- c(
   }),
   "\\bottomrule", "\\end{tabular}")
 wtab(si8, "si_order.tex")
+
+# --- S: block-design checks (A20), second tabular of the same table ----------
+A20 <- "a20_block_design"
+bt <- OUTC(A20, "type_fixed_factor_lrt.csv") %>% filter(base == "adopted")
+bc <- OUTC(A20, "type_fixed_factor_coefficients.csv") %>%
+  filter(model == "adopted + functional type")
+bp <- OUTC(A20, "position_reassignment_summary.csv")
+bw <- OUTC(A20, "within_block_position.csv") %>%
+  filter(test == "categorical position (5 df)")
+bv <- OUTC(A20, "block_cv_summary.csv")
+block_rows <- function(o) {
+  t1 <- bt[bt$outcome == o, ]; cc <- bc[bc$outcome == o, ]
+  c(sprintf("%s & Functional type & $\\Delta$AIC $=$ %s; $F(5, %.1f) = %.2f$ & -- & %s \\\\",
+            o, fnum("%.3f", t1$dAIC), t1$F_dendf, t1$F_satt, fp(t1$p_F)),
+    sprintf("%s & %s & & %s [%s, %s] & %s \\\\", o, TERM_TEX[cc$term],
+            fnum("%.4f", cc$B), fnum("%.4f", cc$lo), fnum("%.4f", cc$hi), fp(cc$p)))
+}
+si8b <- c(
+  "\\begin{tabular}{lllcc}", "\\toprule",
+  "Outcome & Check or term & Statistic & $B$ [95\\% CI] & $p$ \\\\",
+  "\\midrule",
+  "\\multicolumn{5}{l}{\\emph{Functional type added to the adopted models as a six-level fixed factor}} \\\\",
+  block_rows("ISOP"), "\\addlinespace", block_rows("ISOE"),
+  "\\midrule",
+  "\\multicolumn{5}{l}{\\emph{Linear trend across block positions under the order used, against all 720 block orders}} \\\\",
+  unlist(lapply(c("ISOP", "ISOE"), function(o) { r <- bp[bp$outcome == o, ]
+    sprintf("%s & Block position & $\\chi^2(1) = %.2f$; %d of 720 orders & -- & %.3f \\\\",
+            o, r$chisq_obs, r$rank_of_720, r$p_reassignment) })),
+  "\\midrule",
+  "\\multicolumn{5}{l}{\\emph{Position within block as a six-level factor}} \\\\",
+  unlist(lapply(c("ISOP", "ISOE"), function(o) { r <- bw[bw$outcome == o, ]
+    sprintf("%s & Position within block & $\\Delta$AIC $=$ %s; $\\chi^2(5) = %.2f$ & -- & %s \\\\",
+            o, fnum("%.3f", r$dAIC), r$chisq, fp(r$p)) })),
+  "\\midrule",
+  "\\multicolumn{5}{l}{\\emph{Leave-one-block-out validation of recording means}} \\\\",
+  unlist(lapply(c("ISOP", "ISOE"), function(o) unlist(lapply(c("adopted", "null"), function(v) {
+    r <- bv[bv$outcome == o & bv$variant == v, ]
+    sprintf("%s & %s & $r = %s$; $R^2_{\\mathrm{pred}} = %s$; RMSE $=$ %.3f & -- & -- \\\\",
+            o, ifelse(v == "adopted", "Adopted specification", "Null model"),
+            sub("^-", "-", sprintf("%.2f", r$r)), sub("^-", "-", sprintf("%.2f", r$R2_pred)), r$rmse) })))),
+  "\\bottomrule", "\\end{tabular}")
+wtab(si8b, "si_block_design.tex")
 
 # --- S: dimension-level anatomy (A13) ----------------------------------------
 dc <- OUTC("a13_dimension_unpacking", "dimension_coefficients.csv")

@@ -6,7 +6,7 @@
 #
 # Reads   data/P34_transport_hub_soundscape_data.xlsx
 # Writes  output/<analysis id>/  one folder per analysis module
-#         output/figures/        Figs. 1-5 and Supplementary Figs. S1-S2 (PNG)
+#         output/figures/        Figs. 1-5 and Supplementary Figs. S1-S3 (PNG)
 #         output/tables/         Tables 1-3 and Supplementary Tables S1-S15
 # =============================================================================
 
@@ -33,7 +33,8 @@ MODULES <- c(
   "a15_predictive_validity",
   "a17_source_sensitivity",
   "a18_validation_sensitivity",
-  "a19_uncertainty"
+  "a19_uncertainty",
+  "a20_block_design"
 )
 
 for (module in MODULES) {

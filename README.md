@@ -1,4 +1,4 @@
-R code for reproducing the statistical analyses, figures and tables for the manuscript "Acoustic and semantic correlates of perceived pleasantness and eventfulness in transport-hub soundscapes".
+R code for reproducing the statistical analyses, figures and tables in [“Acoustic and Sound-Source Factors Associated with Perceived Pleasantness and Eventfulness in Transport-Hub Soundscapes”](https://www.mdpi.com/2075-5309/17/1/8) by Bin Wang, Lingling Zhang and Yuan Zhang, *Buildings* 17(1), 8 (2027). DOI [10.3390/buildings0004699441](https://doi.org/10.3390/buildings0004699441).
 
 ## Requirements
 

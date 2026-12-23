@@ -84,7 +84,7 @@ pal_layer <- c("#E8F1F8", "#FDF0DC", "#E6F4EE", "#FBE9DE")
 f1 <- ggplot() + xlim(0, 100) + ylim(0, 62) + theme_void() +
   theme(plot.background = element_rect(fill = "white", colour = NA)) +
   # ---- panel a: pipeline ----------------------------------------------------
-  txt(1.2, 60.5, "a", size = 3.5, face = "bold", hjust = 0) +
+  txt(0.2, 60.8, "a", size = 3.5, face = "bold", hjust = 0) +
   box(2, 24, 48, 59, fill = "grey97") +
   txt(13, 55.5, "Field recording campaign", size = 2.5, face = "bold") +
   txt(13, 51.5, "34 transport hubs, 2013\u20132017\n676 long recordings", size = 2.3) +
@@ -98,12 +98,12 @@ f1 <- ggplot() + xlim(0, 100) + ylim(0, 62) + theme_void() +
   txt(64, 51.5, "59 listeners, diotic playback\n8 ISO/TS 12913-2 attributes", size = 2.3) +
   arr(75, 78.5, 53.5, 53.5) +
   box(78.5, 98.5, 48, 59, fill = "grey97") +
-  txt(88.5, 55.5, "2,116 valid ratings", size = 2.5, face = "bold") +
-  txt(88.5, 52.3, "ISO rotation:", size = 2.3) +
-  txt(88.5, 50.6, 'italic("ISO-P")*" and "*italic("ISO-E")', size = 2.3,
+  txt(88.5, 55.5, "2116 valid ratings", size = 2.5, face = "bold") +
+  txt(88.5, 52.6, "ISO rotation:", size = 2.3) +
+  txt(88.5, 50.1, 'italic("ISO-P")*" and "*italic("ISO-E")', size = 2.3,
       parse = TRUE) +
   # ---- panel b: four layers -> two dimensions -------------------------------
-  txt(1.2, 44.5, "b", size = 3.5, face = "bold", hjust = 0) +
+  txt(0.2, 44.8, "b", size = 3.5, face = "bold", hjust = 0) +
   box(2, 34, 34, 43, fill = pal_layer[1]) +
   txt(18, 40.6, "Sound energy exposure", size = 2.5, face = "bold") +
   txt(18, 37.2, lab_list(c("LAeq", "LCeq", "LCLA", "LA50", "LC50")),
@@ -123,17 +123,17 @@ f1 <- ggplot() + xlim(0, 100) + ylim(0, 62) + theme_void() +
   box(66, 98.5, 27, 42, fill = "white", lwd = 0.5) +
   txt(82.2, 39.2, 'bold("Perceived pleasantness (")*bolditalic("ISO-P")*bold(")")',
       size = 2.5, parse = TRUE) +
-  txt(82.2, 34.4, 'italic(L)[plain("Aeq")]*" (-)   "*italic(T)[50]*" (+)"',
+  txt(82.2, 34.4, 'italic(L)[plain("Aeq")]*" (\u2212)   "*italic(T)[50]*" (+)"',
       size = 2.3, parse = TRUE) +
-  txt(82.2, 32.6, "natural-and-music share (+)", size = 2.3) +
+  txt(82.2, 31.2, "natural-and-music share (+)", size = 2.3) +
   box(66, 98.5, 3.5, 18.5, fill = "white", lwd = 0.5) +
   txt(82.2, 15.7, 'bold("Perceived eventfulness (")*bolditalic("ISO-E")*bold(")")',
       size = 2.5, parse = TRUE) +
   txt(82.2, 10.6,
-      paste0('plain("AI")[50]*" (-)   "*italic(T)[50]*" (+)   "*',
+      paste0('plain("AI")[50]*" (\u2212)   "*italic(T)[50]*" (+)   "*',
              'italic(L)[plain("A10")]-italic(L)[plain("A90")]*" (+)"'),
       size = 2.3, parse = TRUE) +
-  txt(82.2, 8.8, "functional-sound share (-)", size = 2.3) +
+  txt(82.2, 7.4, "functional-sound share (\u2212)", size = 2.3) +
   # arrows layers -> outcomes (one per layer x dimension with a significant driver)
   arr(34, 66, 38.5, 36.5) +
   arr(34, 66, 28, 33) +
@@ -142,8 +142,8 @@ f1 <- ggplot() + xlim(0, 100) + ylim(0, 62) + theme_void() +
   arr(34, 66, 9, 28.5) +
   arr(34, 66, 7, 9) +
   # crossed random intercepts note
-  box(38, 62, 20.5, 26.5, fill = "grey93", lwd = 0.35) +
-  txt(50, 23.5, "Crossed random intercepts\nlistener + recording", size = 2.2)
+  box(37, 63, 39.8, 45.8, fill = "grey93", lwd = 0.35) +
+  txt(50, 42.8, "Crossed random intercepts\nlistener + recording", size = 2.2)
 sv(f1, "fig1_framework.png", W2, W2 * 0.44)
 
 # =============================================================================
